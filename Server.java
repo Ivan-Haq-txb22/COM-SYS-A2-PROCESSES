@@ -205,11 +205,21 @@ public class Server
         for (int i = 0; i < N; i++) 
         {
 
-            int T = random.nextInt(11) + 10;
+            int T = generateMeanTimeBetweenFailures();
 
             String id = String.format("S%02d", i);
 
             servers[i] = new Server(id, T, random);
         }
+
+        System.out.println("Server Configuration");
+        System.out.println("--------------------");
+
+        for (Server server : servers) 
+        {
+            System.out.printf("%s | %d |%n", server.getId(), server.getMeanTimeBetweenFailures());
+        }
+
+        
     }
 }
