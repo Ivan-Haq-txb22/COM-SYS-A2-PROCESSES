@@ -1,4 +1,5 @@
-public class Server {
+public class Server
+{
 
     private String id;
 
@@ -20,7 +21,8 @@ public class Server {
 
 
 
-    public Server(String id, int meanTimeBetweenFailures) {
+    public Server(String id, int meanTimeBetweenFailures) 
+    {
         this.id = id;
         this.meanTimeBetweenFailures = meanTimeBetweenFailures;
 
@@ -34,5 +36,27 @@ public class Server {
         this.totalDowntime = 0;
         this.failureCount = 0;
         this.totalTimeBetweenFailures = 0;
+    }
+
+    public String getId()
+    {
+        return id;
+    }
+
+    public int getMeanTimeBetweenFailures()
+    {
+        return meanTimeBetweenFailures;
+    }
+
+    public boolean isUp()
+    {
+        return up;
+    }
+
+    
+
+    public static void main(String [] args)
+    {
+
     }
 }
