@@ -20,10 +20,11 @@ public class Server
     private int totalDowntime;
     private int failureCount;
     private int totalTimeBetweenFailures;
+    private int previousFailureTime;
 
 
 
-    public Server(String id, int meanTimeBetweenFailures) 
+    public Server(String id, int meanTimeBetweenFailures, Random random) 
     {
         this.id = id;
         this.meanTimeBetweenFailures = meanTimeBetweenFailures;
@@ -38,6 +39,8 @@ public class Server
         this.totalDowntime = 0;
         this.failureCount = 0;
         this.totalTimeBetweenFailures = 0;
+        this.previousFailureTime = -1;
+
     }
 
     public String getId()
@@ -143,7 +146,7 @@ public class Server
         return (double) totalTimeBetweenFailures / (failureCount - 1);
     }
 
-    public void fail(int currentTime) 
+    public void fail(int currentTime)
     {
 
         if (!up) 
@@ -156,6 +159,13 @@ public class Server
         up = false;
 
         failureCount++;
+
+        if (previousFailureTime != -1) 
+        {
+            totalTimeBetweenFailures += currentTime - previousFailureTime;
+        }
+
+        previousFailureTime = currentTime;
 
         lastStateChangeTime = currentTime;
 
@@ -186,6 +196,20 @@ public class Server
 
     public static void main(String [] args)
     {
+        Random random = new Random();
+        int N = 2;
+        int numberOfRuns = 5;
 
+        Server[] servers = new Server[N];
+
+        for (int i = 0; i < N; i++) 
+        {
+
+            int T = random.nextInt(11) + 10;
+
+            String id = String.format("S%02d", i);
+
+            servers[i] = new Server(id, T, random);
+        }
     }
 }
