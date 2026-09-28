@@ -40,20 +40,58 @@ public class Server
 
     public String getId()
     {
-        return id;
+        return this.id;
     }
 
     public int getMeanTimeBetweenFailures()
     {
-        return meanTimeBetweenFailures;
+        return this.meanTimeBetweenFailures;
     }
 
     public boolean isUp()
     {
-        return up;
+        return this.up;
     }
 
-    
+    public int getRecoveryTime()
+    {
+        return this.recoveryTime;
+    }
+
+    public void fail(int currentTime) 
+    {
+        if (!this.up) 
+        {
+            return;
+        }
+
+        this.totalUptime += currentTime - this.lastStateChangeTime;
+
+        up = false;
+
+        this.failureCount++;
+
+        this.lastStateChangeTime = currentTime;
+
+        this.recoveryTime = currentTime + 2;
+    }
+
+    public void recover(int currentTime) 
+    {
+        if (this.up) 
+        {
+            return;
+        }
+
+        this.totalDowntime += currentTime - this.lastStateChangeTime;
+
+
+        this.up = true;
+
+        this.lastStateChangeTime = currentTime;
+
+        this.recoveryTime = -1;
+    }
 
     public static void main(String [] args)
     {
