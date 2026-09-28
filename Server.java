@@ -253,17 +253,17 @@ public class Server
         }
 
         System.out.println();
-        System.out.println("========================================");
-        System.out.println("           SIMULATION STATISTICS");
-        System.out.println("========================================");
-        System.out.printf("%-10s | %-15s%n","Statistic", "Average");
-        System.out.println("----------------------------------------");
-        System.out.printf("%-10s | %.2f hours%n","Uptime", average(totalUptime));
-        System.out.printf("%-10s | %.2f hours%n","Downtime", average(totalDowntime));
-        System.out.printf("%-10s | %.4f%n","Availability", average(totalAvailability));
-        System.out.printf("%-10s | %.2f hours%n","MTBF", average(totalMTBF));
-        System.out.printf("%-10s | %.2f hours%n", "System Failure", totalSystemFailureTime / numberOfRuns);
-        System.out.println("========================================");
+        System.out.println("Server | Avg Uptime | Avg Downtime | Availability | MTBF");
+        System.out.println("-------------------------------------------------------");
+
+        for (int i = 0; i < N; i++)
+        {
+            double averageUptime = totalUptime[i] / numberOfRuns;
+            double averageDowntime = totalDowntime[i] / numberOfRuns;
+            double averageAvailability = (totalAvailability[i] / numberOfRuns) * 100;
+            double averageMTBF = totalMTBF[i] / numberOfRuns;
+            System.out.printf("%-6s | %-10.0f | %-12.0f | %10.2f%% | %6.2f%n", servers[i].getId(), averageUptime, averageDowntime, averageAvailability, averageMTBF);
+        }
     }
 
     public static double average(double[] values)
