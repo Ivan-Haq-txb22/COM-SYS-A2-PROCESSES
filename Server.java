@@ -220,30 +220,62 @@ public class Server
             System.out.printf("%s | %d |%n", server.getId(), server.getMeanTimeBetweenFailures());
         }
 
-        Server[] runServers = new Server[N];
+        double totalSystemFailureTime = 0;
+        double[] totalUptime = new double[N];
+        double[] totalDowntime = new double[N];
+        double[] totalAvailability = new double[N];
+        double[] totalMTBF = new double[N];
+
         for (int run = 1; run <= numberOfRuns; run++) 
         {
-
             System.out.println();
             System.out.println("Simulation " + run);
+
+            Server[] runServers = new Server[N];
 
             for (int i = 0; i < N; i++) 
             {
                 runServers[i] = new Server(servers[i].getId(), servers[i].getMeanTimeBetweenFailures(), random);
             }
-        }
-
-        int systemFailureTime = simulate(runServers);
-        System.out.println();
-
-        for (Server server : runServers)
-        {
-            {
-                System.out.printf("%s | %s |%n", server.getId(), server.isUp() ? "UP" : "DOWN");
-            }
+            int systemFailureTime = simulate(runServers);
 
             System.out.println("System failure time: " + systemFailureTime);
+
+            totalSystemFailureTime += systemFailureTime;
+
+            for (int i = 0; i < N; i++)
+            {
+                totalUptime[i] += runServers[i].getTotalUptime();
+                totalDowntime[i] += runServers[i].getTotalDowntime();
+                totalAvailability[i] += runServers[i].getAvailability();
+                totalMTBF[i] += runServers[i].getMTBF();
+            }
         }
+
+        System.out.println();
+        System.out.println("========================================");
+        System.out.println("           SIMULATION STATISTICS");
+        System.out.println("========================================");
+        System.out.printf("%-10s | %-15s%n","Statistic", "Average");
+        System.out.println("----------------------------------------");
+        System.out.printf("%-10s | %.2f hours%n","Uptime", average(totalUptime));
+        System.out.printf("%-10s | %.2f hours%n","Downtime", average(totalDowntime));
+        System.out.printf("%-10s | %.4f%n","Availability", average(totalAvailability));
+        System.out.printf("%-10s | %.2f hours%n","MTBF", average(totalMTBF));
+        System.out.printf("%-10s | %.2f hours%n", "System Failure", totalSystemFailureTime / numberOfRuns);
+        System.out.println("========================================");
+    }
+
+    public static double average(double[] values)
+    {
+        double sum = 0;
+
+        for (double value : values)
+        {
+            sum += value;
+        }
+
+        return sum / values.length;
     }
 
     public static int simulate(Server[] servers) 
@@ -293,12 +325,20 @@ public class Server
 
             for (Server server : servers) 
             {
+                if (!server.isUp() && server.getRecoveryTime() == currentTime) 
+                {
+                    server.recover(currentTime);
+                }
+            }
+
+            for (Server server : servers)
+            {
+
                 if (server.isUp() && server.getNextFailureTime() == currentTime) 
                 {
                     server.fail(currentTime);
                 }
             }
-
 
             if (allServersDown(servers)) 
             {
@@ -312,15 +352,6 @@ public class Server
                 return currentTime;
             }
 
-
-            for (Server server : servers)
-            {
-
-                if (!server.isUp() && server.getRecoveryTime() == currentTime) 
-                {
-                    server.recover(currentTime);
-                }
-            }
 
             printState(currentTime, servers);
         }
