@@ -58,6 +58,66 @@ public class Server
         return this.recoveryTime;
     }
 
+    public int getNextFailureTime()
+    {
+        return this.nextFailureTime;
+    }
+
+    public int getTotalUptime()
+    {
+        return this.totalUptime;
+    }
+
+    public int getTotalDowntime()
+    {
+        return this.totalDowntime;
+    }
+
+    public int getFailureCount()
+    {
+        return failureCount;
+    }
+
+    public void setNextFailureTime(int nextFailureTime)
+    {
+        this.nextFailureTime = nextFailureTime;
+    }
+
+    public void finishSimulation(int finalTime) 
+    {
+        if (up) 
+        {
+            totalUptime += finalTime - lastStateChangeTime;
+        }
+        else
+        {
+            totalDowntime += finalTime - lastStateChangeTime;
+        }
+    }
+
+    public double getAvailability() 
+    {
+
+        int totalTime = totalUptime + totalDowntime;
+
+        if (totalTime == 0) 
+        {
+            return 0.0;
+        }
+
+        return (double) totalUptime / totalTime;
+    }
+
+    public double getMTBF() 
+    {
+        if (failureCount <= 1)
+        {
+            return 0.0;
+        }
+
+        return (double) totalTimeBetweenFailures / (failureCount - 1);
+    }
+
     public void fail(int currentTime) 
     {
         if (!this.up) 
