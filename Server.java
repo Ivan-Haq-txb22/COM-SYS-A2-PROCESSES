@@ -220,6 +220,135 @@ public class Server
             System.out.printf("%s | %d |%n", server.getId(), server.getMeanTimeBetweenFailures());
         }
 
-        
+        Server[] runServers = new Server[N];
+        for (int run = 1; run <= numberOfRuns; run++) 
+        {
+
+            System.out.println();
+            System.out.println("Simulation " + run);
+
+            for (int i = 0; i < N; i++) 
+            {
+                runServers[i] = new Server(servers[i].getId(), servers[i].getMeanTimeBetweenFailures(), random);
+            }
+        }
+
+        int systemFailureTime = simulate(runServers);
+        System.out.println();
+
+        for (Server server : runServers)
+        {
+            {
+                System.out.printf("%s | %s |%n", server.getId(), server.isUp() ? "UP" : "DOWN");
+            }
+
+            System.out.println("System failure time: " + systemFailureTime);
+        }
+    }
+
+    public static int simulate(Server[] servers) 
+    {
+
+        int currentTime = 0;
+
+        System.out.print("       ");
+
+        for (Server server : servers) {
+            System.out.printf(
+                    "| %-4s ",
+                    server.getId()
+            );
+        }
+
+        System.out.println("|");
+
+        printState(currentTime, servers);
+
+
+        while (true) 
+        {
+            int nextEventTime = Integer.MAX_VALUE;
+
+            for (Server server : servers) 
+            {
+                if (server.isUp()) 
+                {
+                    if (server.getNextFailureTime() < nextEventTime) 
+                    {
+                        nextEventTime = server.getNextFailureTime();
+                    }
+                }
+                else 
+                {
+                    if (server.getRecoveryTime() < nextEventTime) 
+                    {
+                        nextEventTime = server.getRecoveryTime();
+                    }
+                }
+            }
+
+
+            currentTime = nextEventTime;
+
+
+            for (Server server : servers) 
+            {
+                if (server.isUp() && server.getNextFailureTime() == currentTime) 
+                {
+                    server.fail(currentTime);
+                }
+            }
+
+
+            if (allServersDown(servers)) 
+            {
+                for (Server server : servers) 
+                {
+                    server.finishSimulation(currentTime);
+                }
+
+                printState(currentTime, servers);
+
+                return currentTime;
+            }
+
+
+            for (Server server : servers)
+            {
+
+                if (!server.isUp() && server.getRecoveryTime() == currentTime) 
+                {
+                    server.recover(currentTime);
+                }
+            }
+
+            printState(currentTime, servers);
+        }
+    }
+
+    public static boolean allServersDown(Server[] servers) 
+    {
+
+        for (Server server : servers) 
+        {
+
+            if (server.isUp()) 
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+
+     public static void printState(int currentTime,Server[] servers) 
+     {
+
+        System.out.printf("%5d  ", currentTime);
+
+        for (Server server : servers) 
+        {
+            System.out.printf("| %-4s ", server.isUp() ? "UP" : "DOWN");
+        }
+        System.out.println("|");
     }
 }
