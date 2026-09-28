@@ -1,10 +1,12 @@
+import java.util.Random;
+
 public class Server
 {
 
     private String id;
 
     private int meanTimeBetweenFailures;
-
+    private static Random random = new Random();
 
     private boolean up;
 
@@ -29,7 +31,7 @@ public class Server
         this.up = true;
 
         this.lastStateChangeTime = 0;
-        this.nextFailureTime = 0;
+        this.nextFailureTime = generateFailureInterval();
         this.recoveryTime = -1;
 
         this.totalUptime = 0;
@@ -83,6 +85,29 @@ public class Server
         this.nextFailureTime = nextFailureTime;
     }
 
+    public static int generateMeanTimeBetweenFailures()
+    {
+        return random.nextInt(11) + 10;
+    }
+
+    private int generateFailureInterval() 
+    {
+        double lambda = 1.0 / this.meanTimeBetweenFailures;
+
+        double u = random.nextDouble();
+
+        double interval = -Math.log(u) / lambda;
+
+        return Math.max(1, (int) Math.round(interval));
+    }
+
+    public void scheduleNextFailure(int currentTime) 
+    {
+        int interval = generateFailureInterval();
+
+        nextFailureTime = currentTime + interval;
+    }
+
     public void finishSimulation(int finalTime) 
     {
         if (up) 
@@ -120,38 +145,44 @@ public class Server
 
     public void fail(int currentTime) 
     {
-        if (!this.up) 
+
+        if (!up) 
         {
             return;
         }
 
-        this.totalUptime += currentTime - this.lastStateChangeTime;
+        totalUptime += currentTime - lastStateChangeTime;
 
         up = false;
 
-        this.failureCount++;
+        failureCount++;
 
-        this.lastStateChangeTime = currentTime;
+        lastStateChangeTime = currentTime;
 
-        this.recoveryTime = currentTime + 2;
+        recoveryTime = currentTime + 2;
     }
 
     public void recover(int currentTime) 
     {
-        if (this.up) 
+
+        if (up) 
         {
             return;
         }
 
-        this.totalDowntime += currentTime - this.lastStateChangeTime;
+        totalDowntime += currentTime - lastStateChangeTime;
 
+        up = true;
 
-        this.up = true;
+        lastStateChangeTime = currentTime;
 
-        this.lastStateChangeTime = currentTime;
+        recoveryTime = -1;
 
-        this.recoveryTime = -1;
+    
+        scheduleNextFailure(currentTime);
     }
+
+
 
     public static void main(String [] args)
     {
